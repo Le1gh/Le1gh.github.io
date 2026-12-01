@@ -1,0 +1,1378 @@
+<title>LTB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inconsolata:wght@400;500;600&display=swap">
+
+<style>
+  /* Palette and spacing match the shear tab sheet, so the two read as a set. */
+  :root {
+    --ink:        #0f1418;
+    --ink-2:      #33424e;
+    --muted:      #5b6b78;
+    --faint:      #8b9aa5;
+    --rule:       #d4dce2;
+    --rule-soft:  #e6ecf0;
+    --ground:     #f7f9fa;
+    --panel:      #ffffff;
+    --panel-2:    #eef3f6;
+    --accent:     #1e5f8c;
+    --accent-dim: #d7e4ee;
+    --pass:       #1a7f4b;
+    --pass-bg:    #e4f2ea;
+    --fail:       #a02c2c;
+    --series-2:   #eb6834;   /* φMnc curve: reference palette slot 2 (orange) */
+    --shadow:     0 1px 2px rgba(15,20,24,.05), 0 4px 12px rgba(15,20,24,.04);
+
+    --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+    --s5: 24px; --s6: 32px; --s7: 48px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ink:        #e8eef2;
+      --ink-2:      #c2ced7;
+      --muted:      #8fa1ad;
+      --faint:      #6b7c88;
+      --rule:       #2a353e;
+      --rule-soft:  #1f2830;
+      --ground:     #10161b;
+      --panel:      #171f26;
+      --panel-2:    #1e2831;
+      --accent:     #62a8d8;
+      --accent-dim: #1c333f;
+      --pass:       #4dbd83;
+      --pass-bg:    #163024;
+      --fail:       #e06b6b;
+      --series-2:   #d95926;
+      --shadow:     0 1px 2px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.2);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink:        #e8eef2;
+    --ink-2:      #c2ced7;
+    --muted:      #8fa1ad;
+    --faint:      #6b7c88;
+    --rule:       #2a353e;
+    --rule-soft:  #1f2830;
+    --ground:     #10161b;
+    --panel:      #171f26;
+    --panel-2:    #1e2831;
+    --accent:     #62a8d8;
+    --accent-dim: #1c333f;
+    --pass:       #4dbd83;
+    --pass-bg:    #163024;
+    --fail:       #e06b6b;
+    --series-2:   #d95926;
+    --shadow:     0 1px 2px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.2);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* Grayscale smoothing only on dense screens; ClearType keeps 1px stems
+     legible at ~96 PPI. */
+  @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    body { -webkit-font-smoothing: antialiased; }
+  }
+
+  .wrap {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: var(--s5) var(--s5) var(--s7);
+  }
+  @media (max-width: 480px) {
+    .wrap { padding-inline: var(--s4); }
+  }
+
+  /* ---------- masthead ---------- */
+  header.mast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s3) var(--s5);
+    padding-bottom: var(--s4);
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: var(--s5);
+  }
+  .mast h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .mast .src {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .01em;
+  }
+  .mast .spacer { flex: 1 1 auto; }
+  .method-badge {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    padding: 6px 14px;
+    border-radius: 3px;
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ---------- layout ---------- */
+  .cols {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: var(--s5);
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .rail { position: static !important; }
+  }
+
+  .rail {
+    position: sticky;
+    top: var(--s4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    box-shadow: var(--shadow);
+  }
+  .card > h2 {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+    padding: var(--s3) var(--s4);
+    border-bottom: 1px solid var(--rule-soft);
+    background: var(--panel-2);
+    border-radius: 4px 4px 0 0;
+  }
+
+  /* ---------- input fields ---------- */
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--s2) var(--s3);
+    align-items: center;
+    padding: var(--s4);
+  }
+  .fields label {
+    font-size: 13px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+  /* Input symbols in the equation font, italic with italic subscripts, to
+     match the MathML in the worked steps. "Beam" is a word, not a symbol. */
+  .fields label .sym {
+    font-family: "Cambria Math", "STIX Two Math", Cambria, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 1.1em;
+    font-weight: 400;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .fields label .sym.word {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-style: normal;
+    font-size: 1em;
+    font-weight: 500;
+  }
+  .fields label .unit {
+    font-size: 11px;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+  .fields input, .fields select {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    width: 92px;
+    padding: 5px 7px;
+    text-align: right;
+    color: var(--ink);
+    background: var(--ground);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+  }
+  .fields select { text-align: left; width: 104px; }
+
+  /* Typed values: hide the arrows, keep type="number" for numeric-only entry
+     and the mobile keypad. */
+  .fields input.no-spin {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .fields input.no-spin::-webkit-outer-spin-button,
+  .fields input.no-spin::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .fields input.is-invalid {
+    border-color: var(--fail);
+    background: color-mix(in srgb, var(--fail) 7%, var(--ground));
+  }
+  .fields .warn-msg {
+    grid-column: 1 / -1;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--fail);
+    padding-top: var(--s1);
+  }
+  .fields .note {
+    grid-column: 1 / -1;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--faint);
+    margin: 0;
+    padding-top: var(--s1);
+  }
+  .fields input:focus-visible, .fields select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    background: var(--panel);
+  }
+
+  /* ---------- summary ---------- */
+  /* A single headline value: sized to its content, not stretched across. */
+  .summary {
+    display: grid;
+    grid-template-columns: minmax(200px, max-content);
+    width: fit-content;
+    gap: 1px;
+    background: var(--rule-soft);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: var(--s5);
+  }
+  .summary[hidden] { display: none; }   /* only shown for the load error */
+  .stat {
+    background: var(--panel);
+    padding: var(--s3) var(--s4);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .stat .k {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .stat .v {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .stat .v.sm { font-size: 14px; font-weight: 400; line-height: 1.35; }
+  .stat.hero .v { font-size: 24px; color: var(--accent); }
+  .stat.is-fail .v { color: var(--fail); }
+
+  /* ---------- groups ---------- */
+  .group { margin-bottom: var(--s5); }
+  .group > h2 {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 var(--s2);
+    padding-bottom: var(--s2);
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s2) var(--s3);
+  }
+  .group > h2 .shape-name { color: var(--ink); letter-spacing: .04em; }
+
+  /* ---------- chart ---------- */
+  .chart-card { padding: var(--s4) var(--s4) var(--s3); }
+  .chart-card .ttl {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin: 0 0 var(--s2);
+  }
+  .chart-card .ttl b { font-weight: 600; color: var(--ink); }
+  .chart-wrap { position: relative; }
+  #chart { display: block; width: 100%; height: auto; overflow: visible; }
+  #chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+  #chart .grid  { stroke: var(--rule-soft); stroke-width: 1; }
+  #chart .axis  { stroke: var(--rule); stroke-width: 1; }
+  #chart .tick  {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px;
+    fill: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  #chart .axlbl { font-size: 12px; fill: var(--muted); }
+  #chart .curve { fill: none; stroke: var(--accent); stroke-width: 2;
+                  stroke-linejoin: round; stroke-linecap: round; }
+  #chart .ref   { stroke: var(--faint); stroke-width: 1; }
+  #chart .reflbl {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px;
+    fill: var(--ink-2);
+  }
+  #chart .dot   { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+  #chart .dotlbl {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 500;
+    fill: var(--ink);
+  }
+  #chart .xhair { stroke: var(--ink-2); stroke-width: 1; }
+  #chart .hdot  { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+  #chart .curve.c2 { stroke: var(--series-2); }
+  #chart .dot.c2, #chart .hdot.c2 { fill: var(--series-2); }
+  .tip .key.c2 { background: var(--series-2); }
+  /* Own line under the chart title (2026-11-30). */
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 6px; font-weight: 400; }
+  .legend span { white-space: nowrap; }
+  .legend i { display: inline-block; width: 16px; height: 2px; background: var(--accent);
+              vertical-align: middle; margin-right: 6px; }
+  .legend i.c2 { background: var(--series-2); }
+
+  .tip {
+    position: absolute;
+    pointer-events: none;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    box-shadow: var(--shadow);
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-2);
+    white-space: nowrap;
+    transform: translate(-50%, calc(-100% - 12px));
+  }
+  .tip strong {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .tip .key {
+    display: inline-block;
+    width: 12px;
+    height: 2px;
+    background: var(--accent);
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  .tip .sub { color: var(--muted); }
+
+  details.tbl { margin-top: var(--s3); }
+  details.tbl summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--accent);
+  }
+  .tbl-wrap { overflow-x: auto; margin-top: var(--s2); }
+  .tbl-wrap table {
+    border-collapse: collapse;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+  }
+  .tbl-wrap th, .tbl-wrap td {
+    padding: 4px 14px 4px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .tbl-wrap th { color: var(--muted); font-weight: 500; font-size: 11px;
+                 letter-spacing: .06em; text-transform: uppercase; }
+  .tbl-wrap td:last-child, .tbl-wrap th:last-child { text-align: left; color: var(--muted); }
+
+  /* ---------- limit-state rows ---------- */
+  .rows {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+  }
+  .row + .row { border-top: 1px solid var(--rule-soft); }
+  .hdr-row, .row summary {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 104px 104px 76px;
+    gap: var(--s3);
+    align-items: center;
+    padding: 9px var(--s4);
+  }
+  .hdr-row {
+    padding-block: 6px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--rule);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .hdr-row span:not(:first-child) { text-align: right; }
+  /* Uppercase labels must not capitalise subscripts: "LB" is not "L_b". */
+  .stat .k sub, .hdr-row sub, .tbl-wrap th sub, .lc { text-transform: none; }
+  /* Resistance factor: ϕ (U+03D5, a closed circle with a stroke through it),
+     upright so the stroke is vertical — not the curly φ. Cambria Math,
+     Cambria and Times New Roman all draw it that way. */
+  .phi {
+    font-family: "Cambria Math", Cambria, "STIX Two Math", "Times New Roman", serif;
+    font-style: normal;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .row summary { cursor: pointer; list-style: none; }
+  .row summary::-webkit-details-marker { display: none; }
+  .row summary:hover { background: var(--panel-2); }
+  .row summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .row .nm { display: flex; align-items: baseline; gap: var(--s2); min-width: 0; }
+  .row .nm .caret { color: var(--faint); font-size: 10px; transition: transform .12s ease; flex: none; }
+  @media (prefers-reduced-motion: reduce) { .row .nm .caret { transition: none; } }
+  .row[open] .nm .caret { transform: rotate(90deg); }
+  .row .nm .t { font-size: 13.5px; color: var(--ink); overflow: hidden;
+                text-overflow: ellipsis; white-space: nowrap; }
+  .row .nm .ref { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px;
+                  color: var(--faint); white-space: nowrap; flex: none; }
+  .row .num { font-family: "IBM Plex Mono", ui-monospace, monospace;
+              font-variant-numeric: tabular-nums; font-size: 13px; text-align: right;
+              color: var(--ink-2); white-space: nowrap; }
+  .row .num.strong { color: var(--ink); font-weight: 500; }
+  .row.gov .num.strong { color: var(--accent); font-weight: 600; }
+  .chip {
+    justify-self: end;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .07em;
+    padding: 3px 9px;
+    border-radius: 3px;
+    white-space: nowrap;
+    color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .chip.na { color: var(--muted); background: var(--panel-2); }
+  .work {
+    padding: var(--s3) var(--s4) var(--s4) 34px;
+    background: var(--panel-2);
+    border-top: 1px solid var(--rule-soft);
+    font-family: "Inconsolata", "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    overflow-x: auto;
+  }
+  /* Label column, then the step. A step is plain text or MathML (stacked
+     fractions, roots with a vinculum) followed by a text tail. */
+  .work .step {
+    display: grid;
+    grid-template-columns: 9ch max-content;
+    align-items: center;
+    white-space: pre;
+  }
+  .work .step.has-math { padding-block: 5px; }
+  .work .step .lbl { color: var(--ink-2); }
+  .work math {
+    font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math;
+    font-size: 1.12em;
+    color: var(--ink);
+  }
+  .work .cmt {
+    white-space: normal;
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: var(--s2);
+    max-width: 68ch;
+    line-height: 1.55;
+  }
+  @media (max-width: 720px) {
+    .hdr-row, .row summary { grid-template-columns: minmax(0,1fr) 88px 70px; }
+    .row .num.mn, .hdr-row .mn { display: none; }
+    /* Name and reference stack instead of truncating the name. */
+    .row .nm { flex-wrap: wrap; row-gap: 0; }
+    .row .nm .t { white-space: normal; }
+    .row .nm .ref { flex-basis: 100%; padding-left: 18px; }
+  }
+
+  .scope-msg {
+    border: 1px solid var(--fail);
+    border-radius: 4px;
+    padding: var(--s4);
+    color: var(--fail);
+    background: var(--panel);
+    font-size: 13.5px;
+  }
+
+  /* ---------- section properties ---------- */
+  .props {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: var(--s4);
+  }
+  .props .card { padding-bottom: var(--s2); }
+  /* Beam properties as the last expandable row of the beam design table:
+     the row sits outside #states, so it draws its own divider. */
+  #beam-props-row { border-top: 1px solid var(--rule-soft); }
+  .work.props-work { padding-left: var(--s4); font-family: inherit; }
+  .props dl {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px var(--s3);
+    margin: 0;
+    padding: var(--s3) var(--s4) var(--s2);
+    align-items: baseline;
+  }
+  .props dt { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500;
+              font-size: 13px; color: var(--ink); white-space: nowrap; }
+  .props dd { margin: 0; }
+  .props dd.v { font-family: "IBM Plex Mono", ui-monospace, monospace;
+                font-variant-numeric: tabular-nums; font-size: 13px; text-align: right;
+                color: var(--ink); }
+  .props dd.u { font-size: 11px; color: var(--faint); white-space: nowrap; min-width: 2.6em; }
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <div>
+      <h1>Flexural Strength of Beams with Extended Shear Tabs</h1>
+      <div class="src">This project is a work in progress and may not meet the requirements of the AISC Specification. It is meant to be used as a learning tool.</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="method-badge">LRFD</div>
+  </header>
+
+  <div class="cols">
+
+    <!-- ============ INPUT RAIL ============ -->
+    <aside class="rail">
+      <section class="card">
+        <h2>Beam</h2>
+        <div class="fields">
+          <label><span class="sym word">Beam</span> <span>W-shape</span></label>
+          <select id="beamShape"></select>
+
+          <label><span class="sym">F<sub>y</sub></span> <span class="unit">ksi</span></label>
+          <input type="number" id="Fy" value="50" class="no-spin" inputmode="decimal"
+                 required step="any" aria-describedby="mat-warn">
+          <label><span class="sym">F<sub>u</sub></span> <span class="unit">ksi</span></label>
+          <input type="number" id="Fu" value="65" class="no-spin" inputmode="decimal"
+                 required step="any" aria-describedby="mat-warn">
+          <div class="warn-msg" id="mat-warn" hidden></div>
+
+          <label><span class="sym">L<sub>b</sub></span> <span>unbraced length</span> <span class="unit">ft</span></label>
+          <input type="number" id="Lb" value="10" class="no-spin" inputmode="decimal"
+                 required step="any" aria-describedby="brace-warn">
+          <label><span class="sym">C<sub>b</sub></span> <span>moment gradient</span></label>
+          <input type="number" id="Cb" value="1.26" class="no-spin" inputmode="decimal"
+                 required step="any" aria-describedby="brace-warn">
+          <div class="warn-msg" id="brace-warn" hidden></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Plate</h2>
+        <div class="fields">
+          <label><span class="sym">d</span> <span>plate depth</span> <span class="unit">in.</span></label>
+          <input type="number" id="dp" value="12.0" class="no-spin" inputmode="decimal"
+                 required step="any" aria-describedby="plate-warn">
+          <label><span class="sym">t</span> <span>plate thickness</span> <span class="unit">in.</span></label>
+          <input type="number" id="tp" value="0.375" class="no-spin" inputmode="decimal"
+                 required step="any" aria-describedby="plate-warn">
+          <label><span class="sym">e</span> <span>eccentricity</span> <span class="unit">in.</span></label>
+          <input type="number" id="ep" value="10" class="no-spin" inputmode="decimal"
+                 required step="any" aria-describedby="plate-warn">
+          <div class="warn-msg" id="plate-warn" hidden></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- ============ RESULTS ============ -->
+    <main>
+      <!-- Only used to report that ltb.calc.js failed to load. -->
+      <div class="summary" id="summary" hidden></div>
+
+      <div id="scope" hidden></div>
+
+      <section class="group" id="chart-group">
+        <h2>Design strength vs. unbraced length</h2>
+        <div class="card chart-card">
+          <p class="ttl" id="chart-ttl"></p>
+          <div class="chart-wrap" id="chart-wrap">
+            <svg id="chart" role="img" tabindex="0" aria-describedby="chart-help"></svg>
+            <div class="tip" id="tip" hidden></div>
+          </div>
+          <p class="note" id="chart-help" style="font-size:11.5px;color:var(--faint);margin:6px 0 0">
+            Hover, or focus the chart and use the arrow keys, to read <span class="phi">ϕ</span>M<sub>n</sub> at any L<sub>b</sub>.
+          </p>
+          <details class="tbl">
+            <summary>Show as table</summary>
+            <div class="tbl-wrap" id="tbl"></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Limit-state rows are rebuilt on every input; the section-properties
+           row sits outside #states so it keeps its open/closed state. -->
+      <section class="group" id="states-group">
+        <h2>Conventional Beam Design</h2>
+        <div class="rows">
+          <div id="states"></div>
+          <details class="row" id="beam-props-row">
+            <summary><span class="nm"><span class="caret">▶</span>
+              <span class="t">Section properties</span><span class="ref" id="shape-name">W16X26</span></span>
+              <span class="num mn"></span><span class="num"></span><span></span></summary>
+            <div class="work props-work"><div class="props" id="props"></div></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Same table as the beam design. The rows are static and only their
+           contents are refreshed, so an opened row stays open while typing. -->
+      <section class="group" id="plate-group">
+        <h2>Flexural Strength of Equivalent Coped Beam <span class="shape-name" id="plate-name">Plate</span></h2>
+        <div class="rows">
+          <div class="hdr-row"><span>Limit state</span><span class="mn">M<sub>n</sub>, k-ft</span>
+            <span><span class="phi">ϕ</span>M<sub>n</sub>, k-ft</span><span>&nbsp;</span></div>
+          <details class="row">
+            <summary><span class="nm"><span class="caret">▶</span>
+              <span class="t">Yielding</span><span class="ref">Spec. Eq. F11-1</span></span>
+              <span class="num mn" id="pl-y-mn">—</span><span class="num strong" id="pl-y-phi">—</span><span></span></summary>
+            <div class="work" id="pl-y-work"></div>
+          </details>
+          <details class="row">
+            <summary><span class="nm"><span class="caret">▶</span>
+              <span class="t">Lateral-torsional buckling</span><span class="ref">Spec. Eq. F11-5</span></span>
+              <span class="num mn" id="pl-ltb-mn">—</span><span class="num strong" id="pl-ltb-phi">—</span><span></span></summary>
+            <div class="work" id="pl-ltb-work"></div>
+          </details>
+          <details class="row">
+            <summary><span class="nm"><span class="caret">▶</span>
+              <span class="t">Section properties</span><span class="ref" id="plate-name-ref">Plate</span></span>
+              <span class="num mn"></span><span class="num"></span><span></span></summary>
+            <div class="work props-work"><div class="props" id="plate-props"></div></div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+  </div>
+</div>
+
+<!-- Data and calculations live in ltb.calc.js. This file is input + display only. -->
+<script src="ltb.calc.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var Calc = window.LTBCalc;
+  if (!Calc) {
+    document.getElementById("summary").innerHTML =
+      '<div class="stat is-fail"><span class="k">Error</span>' +
+      '<span class="v sm">ltb.calc.js failed to load</span></div>';
+    document.getElementById("summary").hidden = false;
+    return;
+  }
+
+  var sig3 = Calc.sig3, f2 = Calc.f2;
+  var BEAM_DEFAULT = "W16X26";     // default set by the user 2026-11-29 (was W18X50, the shear tab default)
+
+  var beamSel = document.getElementById("beamShape");
+  var el = {};
+  ["Fy", "Fu", "dp", "tp", "ep", "Lb", "Cb"].forEach(function (id) { el[id] = document.getElementById(id); });
+
+  // ---------- W-shape picker ----------
+  (function fillPicker() {
+    var frag = document.createDocumentFragment();
+    Calc.shapeLabels().forEach(function (lab) {
+      var o = document.createElement("option");
+      o.value = lab;
+      o.textContent = lab;
+      if (lab === BEAM_DEFAULT) o.selected = true;
+      frag.appendChild(o);
+    });
+    beamSel.appendChild(frag);
+  })();
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // ---------- section properties ----------
+  var PROP_GROUPS = [
+    { title: "Dimensions", rows: [
+        ["d",   "d",              "in."],
+        ["bf",  "b<sub>f</sub>",  "in."],
+        ["tf",  "t<sub>f</sub>",  "in."],
+        ["tw",  "t<sub>w</sub>",  "in."] ] },
+    { title: "Strong axis", rows: [
+        ["A",   "A",              "in.<sup>2</sup>"],
+        ["Ix",  "I<sub>x</sub>",  "in.<sup>4</sup>"],
+        ["Zx",  "Z<sub>x</sub>",  "in.<sup>3</sup>"],
+        ["Sx",  "S<sub>x</sub>",  "in.<sup>3</sup>"],
+        ["rx",  "r<sub>x</sub>",  "in."] ] },
+    { title: "Weak axis &amp; torsion", rows: [
+        ["Iy",  "I<sub>y</sub>",  "in.<sup>4</sup>"],
+        ["Sy",  "S<sub>y</sub>",  "in.<sup>3</sup>"],
+        ["ry",  "r<sub>y</sub>",  "in."],
+        ["J",   "J",              "in.<sup>4</sup>"],
+        ["Cw",  "C<sub>w</sub>",  "in.<sup>6</sup>"] ] },
+    { title: "Slenderness", rows: [
+        ["bf2tf", "b<sub>f</sub>/2t<sub>f</sub>", ""],
+        ["htw",   "h/t<sub>w</sub>",              ""] ] }
+  ];
+
+  // Database values as tabulated: trim float noise, keep the digits AISC gives.
+  function showNum(v) {
+    if (Math.abs(v) >= 1000) return v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+    return String(+v.toPrecision(6));
+  }
+
+  function renderProps() {
+    var s = Calc.shape(beamSel.value) || Calc.shape(BEAM_DEFAULT);
+    document.getElementById("shape-name").textContent = s.label;
+    document.getElementById("props").innerHTML = PROP_GROUPS.map(function (g) {
+      return '<section class="card"><h2>' + g.title + '</h2><dl>' +
+        g.rows.map(function (r) {
+          return '<dt>' + r[1] + '</dt><dd class="v">' + showNum(s[r[0]]) +
+                 '</dd><dd class="u">' + r[2] + '</dd>';
+        }).join("") + '</dl></section>';
+    }).join("");
+  }
+
+  // ---------- flexural strength of the single plate ----------
+  // Computed from the typed d and t, so values show a dash while either is
+  // blank or out of range. The moments also need Fy; there is no separate
+  // plate Fy yet, so they use the Fy typed in the Beam card. Fcr also needs
+  // e > 0. Moments are held in kip-in. and shown in kip-ft.
+  // Section-property cards: [key, symbol, unit, note shown on hover].
+  var PLATE_GROUPS = [
+    { title: "Dimensions", rows: [
+        ["dp", "d", "in.", "plate depth"],
+        ["tp", "t", "in.", "plate thickness"] ] },
+    { title: "Strong axis", rows: [
+        ["Zp", "Z<sub>p</sub>", "in.<sup>3</sup>", "plastic, t·d²/4"],
+        ["Sp", "S<sub>p</sub>", "in.<sup>3</sup>", "elastic, t·d²/6"] ] }
+  ];
+
+  // Worked steps in the same layout as the beam rows: a step is
+  // [label, "text"] or [label, { m: <MathML>, tail: "text" }]. The MathML is
+  // built here with Calc.M from numbers and fixed symbols only.
+  function stepsHtml(steps) {
+    return steps.map(function (s) {
+      var c = s[1], isMath = c && typeof c === "object";
+      var body = isMath ? '<math displaystyle="true">' + c.m + '</math>' + esc(c.tail || "") : esc(c);
+      return '<div class="step' + (isMath ? " has-math" : "") + '"><span class="lbl">' +
+             lblHtml(s[0]) + '</span><span>' + body + '</span></div>';
+    }).join("");
+  }
+
+  // Step labels that are variables are set in the equation font (MathML:
+  // italic, true subscripts). Words such as "flange" or "→" stay text.
+  // Each symbol is [base, subscript]; "ϕ" may prefix one, and "Mn = Mp"
+  // style labels are split on " = ".
+  var LBL_SYM = {
+    Mp: ["M", "p"], Mn: ["M", "n"], Mnc: ["M", "nc"], Meo: ["M", "eo"], Mec: ["M", "ec"],
+    ho: ["h", "o"], rts: ["r", "ts"], c: ["c", ""], kc: ["k", "c"], "λ": ["λ", ""],
+    Lp: ["L", "p"], Lr: ["L", "r"], Lb: ["L", "b"], Cb: ["C", "b"], "Cb,cope": ["C", "b,cope"],
+    Fcr: ["F", "cr"], "βc": ["β", "c"]
+  };
+  function lblHtml(s) {
+    if (!s) return "";
+    var parts = String(s).split(" = "), out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i], phi = p.charAt(0) === "ϕ", key = phi ? p.slice(1) : p, sym = LBL_SYM[key];
+      if (!sym) return esc(s);
+      out.push((phi ? '<mi mathvariant="normal">ϕ</mi>' : "") + M.v(sym[0], sym[1]));
+    }
+    return "<math>" + out.join(M.eq()) + "</math>";
+  }
+  var M = Calc.M;
+  var plateCur = null;   // { ep, Mec } for the φMnc curve, or null while the plate is invalid
+  function kinTail(x) { return " kip-in. = " + sig3(x / 12) + " kip-ft"; }
+
+  function inRange(spec, id, v) {
+    var sp = spec[id];
+    return isFinite(v) && v >= sp.min && v <= sp.max;
+  }
+
+  // beam: the Calc.compute result for the current inputs, or null when the
+  // beam inputs (Fy, Lb, Cb) are invalid (Meo then shows a dash).
+  function renderPlateProps(beam) {
+    var dp = parseFloat(el.dp.value), tp = parseFloat(el.tp.value), Fy = parseFloat(el.Fy.value);
+    var ok = inRange(Calc.PLATE, "dp", dp) && inRange(Calc.PLATE, "tp", tp);
+    var fyOk = inRange(Calc.MATERIAL, "Fy", Fy);
+    var ep = parseFloat(el.ep.value);
+    var eOk = inRange(Calc.PLATE, "ep", ep) && ep > 0;   // e = 0 would divide by zero
+    var v = ok ? Calc.plateProps(dp, tp, fyOk ? Fy : NaN, eOk ? ep : NaN) : null;
+    if (v) { v.dp = dp; v.tp = tp; }
+    var name = ok ? "PL " + showNum(dp) + " × " + showNum(tp) : "Plate";
+    document.getElementById("plate-name").textContent = name;
+    document.getElementById("plate-name-ref").textContent = name;
+
+    // Yielding, Eq. F11-1
+    var hasMp = v && v.Mp !== undefined;
+    document.getElementById("pl-y-mn").textContent  = hasMp ? sig3(v.Mp / 12) : "—";
+    document.getElementById("pl-y-phi").textContent = hasMp ? sig3(Calc.PHI_B * v.Mp / 12) : "—";
+    // MathML symbols, as in the beam rows.
+    var mFy = M.v("F", "y"), mFcr = M.v("F", "cr"), mE = M.mi("E"), mt = M.mi("t"),
+        md = M.mi("d"), me = M.mi("e"), mZp = M.v("Z", "p"), mSp = M.v("S", "p"),
+        mSx = M.v("S", "x"), mMp = M.v("M", "p"), mLb = M.v("L", "b"),
+        mMeo = M.v("M", "eo"), mMec = M.v("M", "ec"), mCbc = M.v("C", "b,cope"),
+        comma = M.mo(",");
+
+    document.getElementById("pl-y-work").innerHTML = hasMp ? stepsHtml([
+      ["", { m: M.row(mFy, mZp, M.eq(), M.pn(showNum(Fy)), M.pn(sig3(v.Zp)), M.eq(), M.num(sig3(v.MpZ))),
+             tail: kinTail(v.MpZ) }],
+      ["", { m: M.row(M.num("1.5"), mFy, mSp, M.eq(), M.pn("1.5"), M.pn(showNum(Fy)), M.pn(sig3(v.Sp)),
+                      M.eq(), M.num(sig3(v.MpS))),
+             tail: kinTail(v.MpS) }],
+      ["Mp", { m: M.row(M.mi("min"), M.par(mFy, mZp, comma, M.num("1.5"), mFy, mSp), M.eq(),
+                             M.num(sig3(v.Mp))),
+                    tail: kinTail(v.Mp) + "   (Eq. F11-1)" }],
+      ["ϕMn", { m: M.row(M.pn(Calc.PHI_B.toFixed(2)), M.pn(sig3(v.Mp / 12)), M.eq(),
+                         M.num(sig3(Calc.PHI_B * v.Mp / 12))),
+                tail: " kip-ft" }]
+    ]) : stepsHtml([["", "Needs valid d, t and Fy."]]);
+
+    // Lateral-torsional buckling: inputs so far, no Mn yet.
+    var hasFcr = v && v.Fcr !== undefined && isFinite(v.Fcr);
+    var steps = [["Cb,cope", { m: M.num(Calc.CB_COPE.toFixed(2)), tail: "   (fixed value)" }]];
+    var mncOut = NaN;
+    if (hasFcr) {
+      steps.push(["Fcr", { m: M.row(M.frac(M.row(M.num("1.9"), mE, mCbc, M.sq(mt)), M.row(me, md))),
+                           tail: "   (plate)" }]);
+      steps.push(["", { m: M.row(M.eq(),
+                          M.frac(M.row(M.pn("1.9"), M.pn(Calc.E), M.pn(Calc.CB_COPE.toFixed(2)),
+                                       M.sq(M.pn(showNum(tp)))),
+                                 M.row(M.pn(showNum(ep)), M.pn(showNum(dp)))),
+                          M.eq(), M.num(sig3(v.Fcr))),
+                        tail: " ksi" }]);
+    } else {
+      steps.push(["Fcr", "needs valid d, t and e > 0"]);
+    }
+    // Meo uses the BEAM's Fcr (Eq. F2-4 at the entered Lb, any zone) and
+    // the beam's Sx, not the plate's. Intermediate step, as given by the user.
+    if (beam && isFinite(beam.FcrE)) {
+      steps.push(["Fcr", { m: M.row(mFcr, M.eq(), M.num(sig3(beam.FcrE))),
+                           tail: " ksi   (beam, Eq. F2-4 at Lb = " + showNum(beam.LbFt) + " ft, Cb = " +
+                                 f2(beam.Cb) + ")" }]);
+      steps.push(["Meo", { m: M.row(mFcr, mSx, M.eq(), M.pn(sig3(beam.FcrE)), M.pn(showNum(beam.shape.Sx)),
+                                    M.eq(), M.num(sig3(beam.Meo))),
+                           tail: kinTail(beam.Meo) + "   (beam Fcr and Sx)" }]);
+    } else {
+      steps.push(["Fcr", "beam: " + (beam ? "needs Lb > 0" : "needs valid Fy, Lb and Cb")]);
+      steps.push(["Meo", "—"]);
+    }
+    // Mec uses the PLATE's Fcr (above) and the plate's gross Sp = t·d²/6.
+    steps.push(["Mec", hasFcr
+      ? { m: M.row(mFcr, mSp, M.eq(), M.pn(sig3(v.Fcr)), M.pn(sig3(v.Sp)), M.eq(), M.num(sig3(v.Mec))),
+          tail: kinTail(v.Mec) }
+      : "needs valid d, t and e > 0"]);
+    // βc combines the beam (Meo, Lb) and the plate (e, Mec). Lb in inches.
+    // Brackets are the outer fence where parentheses nest.
+    if (beam && isFinite(beam.Meo) && beam.LbIn > 0 && hasFcr) {
+      var b = Calc.betaC(beam.Meo, beam.LbIn, ep, v.Mec);
+      steps.push(["βc", { m: M.frac(M.num(1),
+                            M.row(M.num(1), M.plus(), M.par(M.frac(mMeo, mLb)),
+                                  M.par(M.frac(M.row(M.num(2), me), mMec)))) }]);
+      steps.push(["", { m: M.row(M.eq(), M.frac(M.num(1),
+                          M.row(M.num(1), M.plus(),
+                                M.par(M.frac(M.num(sig3(beam.Meo)), M.num(sig3(beam.LbIn)))),
+                                M.brk(M.frac(M.row(M.pn("2"), M.pn(showNum(ep))), M.num(sig3(v.Mec)))))),
+                          M.eq(), M.num(b.toFixed(3))) }]);
+      // Mnc = βc·Mn, Mn being the beam's governing Mn above. Shown in this
+      // row's Mn and φMn columns.
+      if (beam.applicable && isFinite(beam.Mn)) {
+        var Mnc = b * beam.Mn;
+        steps.push(["Mnc", { m: M.row(M.v("β", "c"), M.v("M", "n"), M.eq(), M.pn(b.toFixed(3)),
+                                      M.pn(sig3(beam.Mn)), M.eq(), M.num(sig3(Mnc))),
+                             tail: kinTail(Mnc) + "   (Mn of the beam)" }]);
+        steps.push(["ϕMnc", { m: M.row(M.pn(Calc.PHI_B.toFixed(2)), M.pn(sig3(Mnc / 12)), M.eq(),
+                                       M.num(sig3(Calc.PHI_B * Mnc / 12))),
+                              tail: " kip-ft" }]);
+        mncOut = Mnc;
+      } else {
+        steps.push(["Mnc", "needs the beam's Mn"]);
+      }
+    } else {
+      steps.push(["βc", "needs Meo and Mec"]);
+      steps.push(["Mnc", "—"]);
+    }
+    document.getElementById("pl-ltb-mn").textContent  = isFinite(mncOut) ? sig3(mncOut / 12) : "—";
+    document.getElementById("pl-ltb-phi").textContent = isFinite(mncOut) ? sig3(Calc.PHI_B * mncOut / 12) : "—";
+    document.getElementById("pl-ltb-work").innerHTML = stepsHtml(steps);
+    // The plate values the chart's φMnc curve needs; they do not vary with Lb.
+    plateCur = hasFcr ? { ep: ep, Mec: v.Mec } : null;
+
+    // Section properties
+    document.getElementById("plate-props").innerHTML = PLATE_GROUPS.map(function (g) {
+      return '<section class="card"><h2>' + g.title + '</h2><dl>' +
+        g.rows.map(function (r) {
+          var x = v ? v[r[0]] : undefined;
+          var val = x === undefined ? "—" : (r[0] === "dp" || r[0] === "tp") ? showNum(x) : sig3(x);
+          return '<dt title="' + r[3] + '">' + r[1] + '</dt><dd class="v">' + val +
+                 '</dd><dd class="u">' + r[2] + '</dd>';
+        }).join("") + '</dl></section>';
+    }).join("");
+  }
+
+  // ---------- input validation ----------
+  // Each card reports its own bad values, with the label the user sees. A
+  // blank or unparseable field and an out-of-range one are both flagged, and
+  // the last good results stay on screen until every field that feeds them is
+  // usable. The plate is checked but does not gate: nothing uses it yet.
+  var GROUPS = [
+    { msg: "mat-warn",   spec: Calc.MATERIAL, ids: ["Fy", "Fu"],       unit: " ksi", gates: true },
+    { msg: "plate-warn", spec: Calc.PLATE,    ids: ["dp", "tp", "ep"], unit: "",     gates: false },
+    { msg: "brace-warn", spec: Calc.BRACING,  ids: ["Lb", "Cb"],       unit: "",     gates: true }
+  ];
+
+  function checkInputs() {
+    var allOk = true;
+    GROUPS.forEach(function (g) {
+      var missing = [], outOfRange = [];
+      g.ids.forEach(function (id) {
+        var f = el[id], sp = g.spec[id];
+        f.classList.remove("is-invalid");
+        var v = parseFloat(f.value);
+        if (f.value.trim() === "" || !isFinite(v)) { missing.push(id); return; }
+        if (v < sp.min || v > sp.max) outOfRange.push(id);
+      });
+      var bad = missing.concat(outOfRange);
+      bad.forEach(function (id) { el[id].classList.add("is-invalid"); });
+      var msg = document.getElementById(g.msg);
+      if (!bad.length) { msg.hidden = true; return; }
+      if (g.gates) allOk = false;
+      var parts = [];
+      if (missing.length) {
+        parts.push(missing.map(function (id) { return g.spec[id].label; }).join(" and ") +
+                   (missing.length > 1 ? " need numbers." : " needs a number."));
+      }
+      outOfRange.forEach(function (id) {
+        var sp = g.spec[id], u = sp.unit ? " " + sp.unit : g.unit;
+        parts.push(sp.label + " must be " + sp.min + "–" + sp.max + u + (/\.$/.test(u) ? "" : "."));
+      });
+      msg.textContent = parts.join(" ") + (g.gates ? " Results are unchanged." : "");
+      msg.hidden = false;
+    });
+    return allOk;
+  }
+
+  // ---------- results ----------
+  var last = null;     // last good result, for the chart's hover readout
+
+  function render() {
+    renderProps();
+    if (!checkInputs()) { renderPlateProps(null); return; }
+
+    var r = Calc.compute({
+      label: beamSel.value, Fy: parseFloat(el.Fy.value),
+      Lb: parseFloat(el.Lb.value), Cb: parseFloat(el.Cb.value)
+    });
+    last = r;
+    renderPlateProps(r);
+
+    var scope = document.getElementById("scope");
+    var showResults = r.applicable;
+    scope.hidden = showResults;
+    document.getElementById("chart-group").hidden = !showResults;
+    // Only the limit-state rows: the section properties stay available even
+    // for a shape outside F2/F3.
+    document.getElementById("states").hidden = !showResults;
+
+    // No φMn summary box (removed 2026-11-30): the chart is the main result,
+    // and the value at the current Lb is labelled on it.
+    if (!showResults) {
+      scope.innerHTML = '<div class="scope-msg">' + esc(r.scopeMsg) + '</div>';
+      return;
+    }
+
+    renderStates(r);
+    drawChart(r);
+  }
+
+  function renderStates(r) {
+    var host = document.getElementById("states");
+    var html = '<div class="hdr-row"><span>Limit state</span><span class="mn">M<sub>n</sub>, k-ft</span>' +
+               '<span><span class="phi">ϕ</span>M<sub>n</sub>, k-ft</span><span>&nbsp;</span></div>';
+
+    function workHtml(work, cmt) {
+      // Text steps are escaped. Math steps carry MathML built by ltb.calc.js
+      // from numbers and fixed symbols only, so it is inserted as markup.
+      var h = work.map(function (p) {
+        var c = p[1], isMath = c && typeof c === "object";
+        // displaystyle keeps fractions full size, as the Specification sets them.
+        var body = isMath ? '<math displaystyle="true">' + c.m + '</math>' + esc(c.tail || "") : esc(c);
+        return '<div class="step' + (isMath ? " has-math" : "") + '"><span class="lbl">' +
+               lblHtml(p[0]) + '</span><span>' + body + '</span></div>';
+      }).join("");
+      if (cmt) h += '<div class="cmt">' + esc(cmt) + '</div>';
+      return h;
+    }
+
+    // Classification first: it decides which section applies.
+    html += '<details class="row"><summary><span class="nm"><span class="caret">▶</span>' +
+            '<span class="t">Section classification</span><span class="ref">Spec. Table B4.1b</span></span>' +
+            '<span class="num mn">—</span><span class="num">—</span>' +
+            '<span class="chip na">' + r.section + '</span></summary>' +
+            '<div class="work">' + workHtml(r.classWork) + '</div></details>';
+
+    r.states.forEach(function (st) {
+      var mnTxt = st.na ? "n/a" : sig3(st.Mn / 12);
+      var phTxt = st.na ? "—" : sig3(Calc.PHI_B * st.Mn / 12);
+      var chip = st.na ? '<span class="chip na">N/A</span>'
+                       : (st.governs ? '<span class="chip">GOVERNS</span>' : '<span></span>');
+      html += '<details class="row' + (st.governs ? " gov" : "") + '"' + (st.governs ? " open" : "") + '>' +
+              '<summary><span class="nm"><span class="caret">▶</span>' +
+              '<span class="t">' + esc(st.name) + '</span><span class="ref">' + esc(st.ref) + '</span></span>' +
+              '<span class="num mn">' + mnTxt + '</span><span class="num strong">' + phTxt + '</span>' +
+              chip + '</summary><div class="work">' + workHtml(st.work, st.cmt) + '</div></details>';
+    });
+    host.innerHTML = html;
+  }
+
+  // ---------- chart: φMn against Lb ----------
+  // Two series: the beam's φMn (accent) and φMnc = φ·βc·Mn (series-2), with a
+  // legend in the title while the plate is valid. Lp and Lr are marked as
+  // reference lines and the current Lb as a dot with its value. Hover (or
+  // arrow keys) gives a crosshair readout; the table below carries the same
+  // numbers for anyone not using the chart.
+  // The drawing is sized to the space it gets (not scaled down from a fixed
+  // width), so tick labels stay at their real size on a phone.
+  var CH = { W: 720, H: 300, ml: 52, mr: 18, mt: 24, mb: 40 };
+  function sizeChart() {
+    var w = document.getElementById("chart-wrap").clientWidth || 720;
+    CH.W = Math.max(300, Math.min(960, Math.round(w)));
+    CH.H = Math.max(240, Math.min(340, Math.round(CH.W * 0.42)));
+  }
+  var curveCache = null;
+
+  function niceStep(span, target) {
+    var raw = span / target, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var n = raw / mag;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+  }
+
+  // φMnc = φ·βc·Mn in kip-ft at xFt, or NaN while the plate is invalid.
+  // βc is recomputed at each Lb; e and Mec stay as typed.
+  // The φMnc curve starts at Lb = 5 ft (as given by the user, 2026-11-29);
+  // below that the chart, table and hover show no φMnc.
+  var MNC_LB_MIN_FT = 5;
+  function phiMncFt(r, xFt) {
+    if (!plateCur || xFt < MNC_LB_MIN_FT - 1e-9) return NaN;
+    return Calc.PHI_B * Calc.mncAt(r.shape, r.Fy, r.Cb, xFt * 12, plateCur.ep, plateCur.Mec).Mnc / 12;
+  }
+
+  function drawChart(r) {
+    var s = r.shape, Fy = r.Fy, Cb = r.Cb;
+    var LpFt = r.k.Lp / 12, LrFt = r.k.Lr / 12;
+    var xMaxRaw = Math.max(LrFt * 1.6, r.LbFt * 1.15, 10);
+    sizeChart();
+    var xStep = niceStep(xMaxRaw, CH.W < 520 ? 5 : 8), xMax = Math.ceil(xMaxRaw / xStep) * xStep;
+
+    // Sample at 0.1 ft plus the exact breakpoints, so the corners are crisp.
+    var pts = [], dx = xMax / 400;
+    for (var x = 0; x <= xMax + 1e-9; x += dx) pts.push(x);
+    pts.push(LpFt, LrFt, r.LbFt, MNC_LB_MIN_FT);
+    pts.sort(function (a, b) { return a - b; });
+    var data = pts.map(function (x) {
+      return { x: x, y: Calc.PHI_B * Calc.mnAt(s, Fy, Cb, x * 12) / 12, y2: phiMncFt(r, x) };
+    });
+    var hasC2 = !!plateCur;
+    curveCache = { data: data, xMax: xMax };
+
+    var yTop = Calc.PHI_B * r.k.Mp / 12;
+    var yStep = niceStep(yTop, 5), yMax = Math.ceil(yTop * 1.08 / yStep) * yStep;
+
+    var iw = CH.W - CH.ml - CH.mr, ih = CH.H - CH.mt - CH.mb;
+    function X(v) { return CH.ml + v / xMax * iw; }
+    function Y(v) { return CH.mt + ih - v / yMax * ih; }
+    curveCache.X = X; curveCache.Y = Y;
+
+    var p = [];
+    // gridlines + ticks
+    for (var yv = 0; yv <= yMax + 1e-9; yv += yStep) {
+      p.push('<line class="grid" x1="' + CH.ml + '" x2="' + (CH.W - CH.mr) + '" y1="' + Y(yv).toFixed(1) +
+             '" y2="' + Y(yv).toFixed(1) + '"/>');
+      p.push('<text class="tick" x="' + (CH.ml - 8) + '" y="' + (Y(yv) + 4).toFixed(1) +
+             '" text-anchor="end">' + Math.round(yv).toLocaleString("en-US") + '</text>');
+    }
+    for (var xv = 0; xv <= xMax + 1e-9; xv += xStep) {
+      p.push('<text class="tick" x="' + X(xv).toFixed(1) + '" y="' + (CH.mt + ih + 16) +
+             '" text-anchor="middle">' + (+xv.toFixed(2)) + '</text>');
+    }
+    p.push('<line class="axis" x1="' + CH.ml + '" x2="' + (CH.W - CH.mr) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>');
+    p.push('<text class="axlbl" x="' + (CH.ml + iw / 2) + '" y="' + (CH.H - 4) +
+           '" text-anchor="middle">Unbraced length L<tspan baseline-shift="sub" font-size="9">b</tspan>, ft</text>');
+    p.push('<text class="axlbl" x="12" y="' + (CH.mt + ih / 2) + '" text-anchor="middle" transform="rotate(-90 12 ' +
+           (CH.mt + ih / 2) + ')"><tspan class="phi">ϕ</tspan>M<tspan baseline-shift="sub" font-size="9">n</tspan>, kip-ft</text>');
+
+    // Lp and Lr reference lines
+    [[LpFt, "Lp"], [LrFt, "Lr"]].forEach(function (rl) {
+      if (rl[0] > xMax) return;
+      p.push('<line class="ref" x1="' + X(rl[0]).toFixed(1) + '" x2="' + X(rl[0]).toFixed(1) + '" y1="' +
+             CH.mt + '" y2="' + Y(0).toFixed(1) + '"/>');
+      p.push('<text class="reflbl" x="' + (X(rl[0]) + 4).toFixed(1) + '" y="' + (CH.mt + 10) + '">' +
+             rl[1].charAt(0) + '<tspan baseline-shift="sub" font-size="8">' + rl[1].charAt(1) +
+             '</tspan> ' + f2(rl[0]) + '</text>');
+    });
+
+    // the curve
+    p.push('<path class="curve" d="' + data.map(function (d, i) {
+      return (i ? "L" : "M") + X(d.x).toFixed(1) + " " + Y(d.y).toFixed(1);
+    }).join(" ") + '"/>');
+    if (hasC2) {
+      p.push('<path class="curve c2" d="' + data.filter(function (d) { return isFinite(d.y2); })
+        .map(function (d, i) {
+          return (i ? "L" : "M") + X(d.x).toFixed(1) + " " + Y(d.y2).toFixed(1);
+        }).join(" ") + '"/>');
+    }
+
+    // current point, labelled with its value
+    var cx = X(r.LbFt), cy = Y(r.phiMnFt);
+    // φMnc never exceeds φMn (βc < 1), so its label goes below its dot.
+    var y2 = phiMncFt(r, r.LbFt);
+    if (hasC2 && isFinite(y2)) {
+      var cy2 = Y(y2);
+      p.push('<circle class="dot c2" cx="' + cx.toFixed(1) + '" cy="' + cy2.toFixed(1) + '" r="5"/>');
+      if (cy2 - cy > 26) {
+        var right2 = cx < CH.ml + iw * 0.75;
+        p.push('<text class="dotlbl" x="' + (cx + (right2 ? 9 : -9)).toFixed(1) + '" y="' +
+               (cy2 + 20).toFixed(1) + '" text-anchor="' + (right2 ? "start" : "end") + '">' +
+               sig3(y2) + ' k-ft</text>');
+      }
+    }
+    p.push('<circle class="dot" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5"/>');
+    // The curve never rises with Lb, so above-right of the dot is clear when
+    // there is room; near the right edge, below-left is.
+    var right = cx < CH.ml + iw * 0.75;
+    p.push('<text class="dotlbl" x="' + (cx + (right ? 9 : -9)).toFixed(1) + '" y="' +
+           (right ? cy - 10 : cy + 20).toFixed(1) +
+           '" text-anchor="' + (right ? "start" : "end") + '">' + sig3(r.phiMnFt) +
+           ' k-ft at L<tspan baseline-shift="sub" font-size="9">b</tspan> = ' + (+r.LbFt.toPrecision(6)) +
+           ' ft</text>');
+
+    // hover layer
+    p.push('<line class="xhair" id="xhair" y1="' + CH.mt + '" y2="' + Y(0) + '" visibility="hidden"/>');
+    p.push('<circle class="hdot" id="hdot" r="4.5" visibility="hidden"/>');
+    p.push('<circle class="hdot c2" id="hdot2" r="4.5" visibility="hidden"/>');
+    p.push('<rect id="hit" x="' + CH.ml + '" y="' + CH.mt + '" width="' + iw + '" height="' + ih +
+           '" fill="transparent"/>');
+
+    var svg = document.getElementById("chart");
+    svg.setAttribute("viewBox", "0 0 " + CH.W + " " + CH.H);
+    svg.setAttribute("aria-label", "Design flexural strength φMn against unbraced length for " + s.label +
+      ", Fy " + sig3(Fy) + " ksi, Cb " + f2(Cb) + ". At Lb " + sig3(r.LbFt) + " ft, φMn is " +
+      sig3(r.phiMnFt) + " kip-ft" +
+      (hasC2 && isFinite(y2) ? " and φMnc is " + sig3(y2) + " kip-ft." : ".") +
+      (hasC2 ? " The φMnc curve starts at Lb " + MNC_LB_MIN_FT + " ft." : ""));
+    svg.innerHTML = p.join("");
+
+    document.getElementById("chart-ttl").innerHTML =
+      '<b><span class="phi">ϕ</span>M<sub>n</sub></b> for ' + esc(s.label) + ', F<sub>y</sub> = ' + (+Fy.toPrecision(6)) +
+      ' ksi, C<sub>b</sub> = ' + f2(Cb) +
+      (hasC2 ? '<span class="legend"><span><i></i>Flexural strength of beam per AISC 360-22 Chap F</span>' +
+               '<span><i class="c2"></i>Flexural strength of coped beam</span></span>'
+             : "");
+
+    renderTable(r, xMax, xStep);
+    hoverAt(null);
+  }
+
+  function zoneAt(xFt) {
+    var k = last.k;
+    return xFt * 12 <= k.Lp ? "plastic" : (xFt * 12 <= k.Lr ? "inelastic" : "elastic");
+  }
+
+  function renderTable(r, xMax, xStep) {
+    // Regular steps plus the exact breakpoints. Lp and Lr go in unrounded, so
+    // their rows report the zone they bound rather than the one just past it.
+    var step = xStep / 2, rows = [], pts = [];
+    for (var x = 0; x <= xMax + 1e-9; x += step) pts.push({ x: x, note: "" });
+    pts.push({ x: r.k.Lp / 12, note: "Lp" }, { x: r.k.Lr / 12, note: "Lr" },
+             { x: r.LbFt, note: "your Lb" });
+    pts.sort(function (a, b) { return a.x - b.x; });
+    // Collapse points that display the same, keeping any note.
+    var seen = {};
+    pts = pts.filter(function (pt) {
+      var key = f2(pt.x);
+      if (seen[key]) { if (pt.note) seen[key].note = (seen[key].note ? seen[key].note + " · " : "") + pt.note; return false; }
+      seen[key] = pt; return true;
+    });
+    pts.forEach(function (pt) {
+      var y = Calc.PHI_B * Calc.mnAt(r.shape, r.Fy, r.Cb, pt.x * 12) / 12;
+      var y2 = phiMncFt(r, pt.x);
+      rows.push('<tr><td>' + f2(pt.x) + '</td><td>' + sig3(y) + '</td>' +
+                (plateCur ? '<td>' + sig3(y2) + '</td>' : '') + '<td>' + zoneAt(pt.x) +
+                (pt.note ? " · " + pt.note : "") + '</td></tr>');
+    });
+    document.getElementById("tbl").innerHTML =
+      '<table><thead><tr><th>L<sub>b</sub>, ft</th><th><span class="phi">ϕ</span>M<sub>n</sub>, k-ft</th>' +
+      (plateCur ? '<th><span class="phi">ϕ</span>M<sub>nc</sub>, k-ft</th>' : '') + '<th>Zone</th></tr></thead>' +
+      '<tbody>' + rows.join("") + '</tbody></table>';
+  }
+
+  // ---------- hover / keyboard readout ----------
+  var tip = document.getElementById("tip");
+  var svgEl = document.getElementById("chart");
+  var kbX = null;
+
+  function hoverAt(xFt) {
+    var xh = document.getElementById("xhair"), hd = document.getElementById("hdot"),
+        hd2 = document.getElementById("hdot2");
+    if (!xh) return;
+    if (xFt === null || !curveCache) {
+      xh.setAttribute("visibility", "hidden");
+      hd.setAttribute("visibility", "hidden");
+      hd2.setAttribute("visibility", "hidden");
+      tip.hidden = true;
+      return;
+    }
+    xFt = Math.max(0, Math.min(curveCache.xMax, Math.round(xFt * 10) / 10));   // snap to 0.1 ft
+    var y = Calc.PHI_B * Calc.mnAt(last.shape, last.Fy, last.Cb, xFt * 12) / 12;
+    var px = curveCache.X(xFt), py = curveCache.Y(y);
+    xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.setAttribute("visibility", "visible");
+    hd.setAttribute("cx", px); hd.setAttribute("cy", py); hd.setAttribute("visibility", "visible");
+
+    // Position the tooltip in CSS pixels over the scaled SVG.
+    var box = svgEl.getBoundingClientRect(), sc = box.width / CH.W;
+    tip.textContent = "";
+    var l1 = document.createElement("div");
+    var key = document.createElement("span"); key.className = "key";
+    var st = document.createElement("strong"); st.textContent = sig3(y) + " kip-ft";
+    var ph = document.createElement("span"); ph.className = "phi"; ph.textContent = "ϕ";
+    var sb = document.createElement("sub"); sb.textContent = "n";
+    l1.appendChild(key); l1.appendChild(st); l1.appendChild(document.createTextNode("  "));
+    l1.appendChild(ph); l1.appendChild(document.createTextNode("M")); l1.appendChild(sb);
+    tip.appendChild(l1);
+    // Second series: φMnc, its own dot on the crosshair and its own tooltip line.
+    var y2 = phiMncFt(last, xFt);
+    if (isFinite(y2)) {
+      hd2.setAttribute("cx", px); hd2.setAttribute("cy", curveCache.Y(y2)); hd2.setAttribute("visibility", "visible");
+      var m1 = document.createElement("div");
+      var k2 = document.createElement("span"); k2.className = "key c2";
+      var st2 = document.createElement("strong"); st2.textContent = sig3(y2) + " kip-ft";
+      var ph2 = document.createElement("span"); ph2.className = "phi"; ph2.textContent = "ϕ";
+      var sb2 = document.createElement("sub"); sb2.textContent = "nc";
+      m1.appendChild(k2); m1.appendChild(st2); m1.appendChild(document.createTextNode("  "));
+      m1.appendChild(ph2); m1.appendChild(document.createTextNode("M")); m1.appendChild(sb2);
+      tip.appendChild(m1);
+    } else {
+      hd2.setAttribute("visibility", "hidden");
+    }
+    var l2 = document.createElement("div"); l2.className = "sub";
+    l2.textContent = "Lb " + f2(xFt) + " ft · " + zoneAt(xFt);
+    tip.appendChild(l2);
+    tip.style.left = (px * sc) + "px";
+    tip.style.top = (py * sc) + "px";
+    tip.hidden = false;
+  }
+
+  function xFromEvent(ev) {
+    var box = svgEl.getBoundingClientRect(), sc = box.width / CH.W;
+    var vx = (ev.clientX - box.left) / sc;
+    return (vx - CH.ml) / (CH.W - CH.ml - CH.mr) * curveCache.xMax;
+  }
+
+  svgEl.addEventListener("pointermove", function (ev) {
+    if (!curveCache) return;
+    var x = xFromEvent(ev);
+    if (x < -0.5 || x > curveCache.xMax + 0.5) { hoverAt(null); return; }
+    hoverAt(x);
+  });
+  svgEl.addEventListener("pointerleave", function () { hoverAt(null); });
+  svgEl.addEventListener("focus", function () { kbX = last ? last.LbFt : 0; hoverAt(kbX); });
+  svgEl.addEventListener("blur", function () { hoverAt(null); });
+  svgEl.addEventListener("keydown", function (ev) {
+    if (!curveCache) return;
+    var d = ev.key === "ArrowRight" ? 0.5 : ev.key === "ArrowLeft" ? -0.5 : 0;
+    if (!d) return;
+    ev.preventDefault();
+    kbX = Math.max(0, Math.min(curveCache.xMax, (kbX || 0) + d));
+    hoverAt(kbX);
+  });
+
+  // ---------- typed-only inputs ----------
+  // Hiding the spinner is only cosmetic: the wheel and arrow keys still step a
+  // number input, so silence those too.
+  Object.keys(el).forEach(function (id) {
+    var f = el[id];
+    f.addEventListener("wheel", function (ev) {
+      if (document.activeElement === f) ev.preventDefault();
+    }, { passive: false });
+    f.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowUp" || ev.key === "ArrowDown") ev.preventDefault();
+    });
+    f.addEventListener("input", render);
+  });
+  beamSel.addEventListener("change", render);
+
+  // ---------- select-on-focus ----------
+  // Focusing a field selects its value, so typing replaces it. The click that
+  // gives focus ends with a mouseup that would collapse the selection, so
+  // re-select on that first mouseup.
+  Object.keys(el).forEach(function (id) {
+    var f = el[id], justFocused = false;
+    f.addEventListener("focus", function () {
+      justFocused = true;
+      setTimeout(function () { if (document.activeElement === f) f.select(); }, 0);
+    });
+    f.addEventListener("mouseup", function (ev) {
+      if (!justFocused) return;
+      justFocused = false;
+      ev.preventDefault();
+      f.select();
+    });
+    f.addEventListener("blur", function () { justFocused = false; });
+  });
+
+  // Redraw at the new width once resizing settles.
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    hoverAt(null);
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { if (last && last.applicable) drawChart(last); }, 120);
+  });
+
+  render();
+})();
+</script>
